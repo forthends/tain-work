@@ -56,11 +56,54 @@ function collectRecentGit(exec, count) {
   }
 }
 
+/**
+ * Match git user to members.json and load role info.
+ * @param {string} gitUser - git config user.name value
+ * @param {string} projectRoot - project root directory
+ * @param {object} fs - fs-compatible object (fs or stub)
+ * @returns {{matched: boolean, role: string|null, name: string|null, agentFile: string|null, skills: string[], gitUser: string, error?: string}}
+ */
+function collectRole(gitUser, projectRoot, deps) {
+  const result = { matched: false, role: null, name: null, agentFile: null, skills: [], gitUser };
+
+  let members;
+  try {
+    const raw = deps.readFileSync(path.join(projectRoot, 'members.json'), 'utf-8');
+    members = JSON.parse(raw);
+  } catch {
+    result.error = 'members.json unavailable';
+    return result;
+  }
+
+  const member = members.members?.find((m) => m.git_user === gitUser);
+  if (!member) return result;
+
+  result.matched = true;
+  result.role = member.default_role;
+  result.name = member.name;
+  result.agentFile = `agents/${member.default_role}/agent.md`;
+
+  // List available skills for this role
+  const skillsDir = path.join(projectRoot, 'agents', member.default_role, 'skills');
+  try {
+    const entries = deps.readdirSync(skillsDir, { withFileTypes: true });
+    result.skills = entries
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name)
+      .sort();
+  } catch {
+    // Skills directory doesn't exist — leave skills as empty array
+  }
+
+  return result;
+}
+
 module.exports = {
   detectPlatform,
   getProjectRoot,
   collectGitUser,
   collectRecentGit,
+  collectRole,
 };
 
 // Standalone execution

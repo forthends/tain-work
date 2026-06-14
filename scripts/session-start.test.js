@@ -84,6 +84,78 @@ describe('collectRecentGit', () => {
   });
 });
 
+describe('collectRole', () => {
+  const fsStub = (files) => ({
+    readFileSync: (filePath, encoding) => {
+      if (!files[filePath]) {
+        const err = new Error('ENOENT');
+        err.code = 'ENOENT';
+        throw err;
+      }
+      return files[filePath];
+    },
+    existsSync: (filePath) => filePath in files,
+    readdirSync: () => [],
+  });
+
+  it('matches git user to members.json and returns role with skills', () => {
+    const files = {
+      '/project/members.json': JSON.stringify({
+        members: [
+          { name: '张三', git_user: 'zhangsan', default_role: 'product-manager', roles: ['product-manager'] },
+          { name: '李四', git_user: 'lisi', default_role: 'tech-lead', roles: ['tech-lead', 'qa-engineer'] },
+        ],
+      }),
+      '/project/agents/product-manager/agent.md': '# Product Manager Agent\n',
+    };
+    const deps = {
+      ...fsStub(files),
+      readdirSync: (dirPath) => {
+        if (dirPath === '/project/agents/product-manager/skills') {
+          return [
+            { name: 'write-prd', isDirectory: () => true },
+            { name: 'draw-prototype', isDirectory: () => true },
+            { name: 'generate-checklist', isDirectory: () => true },
+            { name: 'write-acceptance-report', isDirectory: () => true },
+          ];
+        }
+        return [];
+      },
+    };
+    const result = sessionStart.collectRole('zhangsan', '/project', deps);
+    assert.strictEqual(result.matched, true);
+    assert.strictEqual(result.role, 'product-manager');
+    assert.strictEqual(result.name, '张三');
+    assert.strictEqual(result.agentFile, 'agents/product-manager/agent.md');
+    assert.deepStrictEqual(result.skills, ['draw-prototype', 'generate-checklist', 'write-acceptance-report', 'write-prd']);
+  });
+
+  it('returns unmatched when git user not in members.json', () => {
+    const files = {
+      '/project/members.json': JSON.stringify({
+        members: [{ name: '张三', git_user: 'zhangsan', default_role: 'product-manager', roles: ['product-manager'] }],
+      }),
+    };
+    const result = sessionStart.collectRole('unknown_user', '/project', fsStub(files));
+    assert.strictEqual(result.matched, false);
+    assert.strictEqual(result.role, null);
+    assert.strictEqual(result.gitUser, 'unknown_user');
+  });
+
+  it('returns unavailable when members.json does not exist', () => {
+    const result = sessionStart.collectRole('zhangsan', '/project', fsStub({}));
+    assert.strictEqual(result.matched, false);
+    assert.strictEqual(result.error, 'members.json unavailable');
+  });
+
+  it('returns unavailable when members.json is invalid JSON', () => {
+    const files = { '/project/members.json': 'not valid json{' };
+    const result = sessionStart.collectRole('zhangsan', '/project', fsStub(files));
+    assert.strictEqual(result.matched, false);
+    assert.strictEqual(result.error, 'members.json unavailable');
+  });
+});
+
 // Run tests if executed directly
 if (require.main === module) {
   require('node:test').run({ files: [__filename] });
