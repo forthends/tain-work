@@ -119,6 +119,44 @@ function collectMemory(projectRoot, fs) {
   }
 }
 
+/**
+ * Scan workspace/ for active themes and their workflow state.
+ * @param {string} projectRoot
+ * @param {object} fs
+ * @returns {{themes: Array<{name: string, phase: string, status: string, artifacts: object}>}}
+ */
+function collectWorkspace(projectRoot, fs) {
+  const themes = [];
+  const workspaceDir = path.join(projectRoot, 'workspace');
+
+  let entries;
+  try {
+    entries = fs.readdirSync(workspaceDir, { withFileTypes: true });
+  } catch {
+    return { themes };
+  }
+
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+
+    const stateFile = path.join(workspaceDir, entry.name, 'workflow-state.json');
+    try {
+      const raw = fs.readFileSync(stateFile, 'utf-8');
+      const state = JSON.parse(raw);
+      themes.push({
+        name: state.theme || entry.name,
+        phase: state.current_phase || 'unknown',
+        status: state.phases?.[state.current_phase]?.status || 'unknown',
+        artifacts: state.phases?.[state.current_phase]?.artifacts || {},
+      });
+    } catch {
+      // Skip themes without valid workflow-state.json
+    }
+  }
+
+  return { themes };
+}
+
 module.exports = {
   detectPlatform,
   getProjectRoot,
@@ -126,6 +164,7 @@ module.exports = {
   collectRecentGit,
   collectRole,
   collectMemory,
+  collectWorkspace,
 };
 
 // Standalone execution

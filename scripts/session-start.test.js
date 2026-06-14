@@ -203,6 +203,74 @@ describe('collectMemory', () => {
   });
 });
 
+describe('collectWorkspace', () => {
+  it('scans workspace/ and reads workflow-state.json for each theme', () => {
+    const files = {
+      '/project/workspace/feature-a/workflow-state.json': JSON.stringify({
+        theme: 'feature-a',
+        current_phase: 'design',
+        phases: { design: { status: 'in_progress', artifacts: { 'PRD.md': 'pending', 'SPEC.md': 'pending' } } },
+      }),
+      '/project/workspace/feature-b/workflow-state.json': JSON.stringify({
+        theme: 'feature-b',
+        current_phase: 'review',
+        phases: { review: { status: 'in_progress', artifacts: { 'review-report.md': 'pending' } } },
+      }),
+      '/project/workspace/empty-theme/workflow-state.json': 'invalid json',
+    };
+    const fs = {
+      readFileSync: (fp, enc) => {
+        if (fp in files) return files[fp];
+        const err = new Error('ENOENT');
+        err.code = 'ENOENT';
+        throw err;
+      },
+      existsSync: (fp) => fp in files,
+      readdirSync: (dirPath) => {
+        if (dirPath === '/project/workspace') {
+          return [
+            { name: 'feature-a', isDirectory: () => true },
+            { name: 'feature-b', isDirectory: () => true },
+            { name: 'empty-theme', isDirectory: () => true },
+            { name: 'README.md', isDirectory: () => false },
+          ];
+        }
+        return [];
+      },
+      statSync: (fp) => ({ isDirectory: () => true }),
+    };
+    const result = sessionStart.collectWorkspace('/project', fs);
+    assert.strictEqual(result.themes.length, 2);
+    assert.strictEqual(result.themes[0].name, 'feature-a');
+    assert.strictEqual(result.themes[0].phase, 'design');
+    assert.strictEqual(result.themes[1].name, 'feature-b');
+    assert.strictEqual(result.themes[1].phase, 'review');
+  });
+
+  it('returns empty themes array when workspace/ does not exist', () => {
+    const fs = {
+      readdirSync: () => { const e = new Error('ENOENT'); e.code = 'ENOENT'; throw e; },
+      existsSync: () => false,
+      readFileSync: () => { throw new Error('ENOENT'); },
+    };
+    const result = sessionStart.collectWorkspace('/project', fs);
+    assert.deepStrictEqual(result.themes, []);
+  });
+
+  it('skips themes without workflow-state.json', () => {
+    const files = {};
+    const fs = {
+      readFileSync: (fp) => { throw Object.assign(new Error(), { code: 'ENOENT' }); },
+      existsSync: (fp) => fp in files,
+      readdirSync: (dirPath) => {
+        return [{ name: 'no-state', isDirectory: () => true }];
+      },
+    };
+    const result = sessionStart.collectWorkspace('/project', fs);
+    assert.deepStrictEqual(result.themes, []);
+  });
+});
+
 // Run tests if executed directly
 if (require.main === module) {
   require('node:test').run({ files: [__filename] });
