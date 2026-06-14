@@ -158,7 +158,7 @@ IDE 启动新会话
     "SessionStart": [
       {
         "matcher": "",
-        "command": "node scripts/session-start.js"
+        "hooks": [{"type": "command", "command": "node scripts/session-start.js"}]
       }
     ]
   }
