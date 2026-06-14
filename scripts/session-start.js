@@ -157,6 +157,67 @@ function collectWorkspace(projectRoot, fs) {
   return { themes };
 }
 
+/**
+ * Extract summaries from knowledge/ markdown files.
+ * @param {string} projectRoot
+ * @param {object} fs
+ * @returns {{stable: {architecture: string|null, codingStandards: string|null, designSystem: string|null}, dynamic: {businessRulesCount: number|null, decisionsCount: number|null}}}
+ */
+function collectKnowledge(projectRoot, fs) {
+  const result = {
+    stable: { architecture: null, codingStandards: null, designSystem: null },
+    dynamic: { businessRulesCount: null, decisionsCount: null },
+  };
+
+  // Architecture — extract first 2 tech stack items
+  try {
+    const arch = fs.readFileSync(path.join(projectRoot, 'knowledge/stable/architecture.md'), 'utf-8');
+    const techSection = arch.match(/## 技术栈\n([\s\S]*?)(?=\n##|$)/);
+    if (techSection) {
+      const items = techSection[1].match(/- .+/g);
+      if (items) result.stable.architecture = items.slice(0, 2).map(s => s.replace(/^- /, '').trim()).join(', ');
+    }
+  } catch {}
+
+  // Coding standards — extract first 2 security rules
+  try {
+    const standards = fs.readFileSync(path.join(projectRoot, 'knowledge/stable/coding-standards.md'), 'utf-8');
+    const secSection = standards.match(/## 安全规范\n([\s\S]*?)(?=\n##|$)/);
+    if (secSection) {
+      const items = secSection[1].match(/- .+/g);
+      if (items) result.stable.codingStandards = items.slice(0, 2).map(s => s.replace(/^- /, '').trim()).join('; ');
+    }
+  } catch {}
+
+  // Design system — extract component library + primary color
+  try {
+    const ds = fs.readFileSync(path.join(projectRoot, 'knowledge/stable/design-system.md'), 'utf-8');
+    const compLib = ds.match(/## 组件库\n- (.+)/);
+    const primary = ds.match(/Primary: (#[0-9a-fA-F]+)/);
+    const parts = [];
+    if (compLib) parts.push(compLib[1].trim());
+    if (primary) parts.push(primary[1].trim());
+    if (parts.length) result.stable.designSystem = parts.join(', ');
+  } catch {}
+
+  // Business rules — count entries under "当前有效规则"
+  try {
+    const br = fs.readFileSync(path.join(projectRoot, 'knowledge/dynamic/business-rules.md'), 'utf-8');
+    const rulesSection = br.match(/## 当前有效规则\n([\s\S]*?)(?=\n##|$)/);
+    if (rulesSection) {
+      result.dynamic.businessRulesCount = (rulesSection[1].match(/- .+/g) || []).length;
+    }
+  } catch {}
+
+  // Decisions — count ### headers
+  try {
+    const decisions = fs.readFileSync(path.join(projectRoot, 'knowledge/dynamic/decisions.md'), 'utf-8');
+    result.dynamic.decisionsCount = (decisions.match(/^### /gm) || []).length;
+  } catch {}
+
+  return result;
+}
+
 module.exports = {
   detectPlatform,
   getProjectRoot,
@@ -165,6 +226,7 @@ module.exports = {
   collectRole,
   collectMemory,
   collectWorkspace,
+  collectKnowledge,
 };
 
 // Standalone execution

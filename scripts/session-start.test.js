@@ -271,6 +271,39 @@ describe('collectWorkspace', () => {
   });
 });
 
+describe('collectKnowledge', () => {
+  it('extracts summaries from knowledge files', () => {
+    const files = {
+      '/project/knowledge/stable/architecture.md': '## 技术栈\n- 前端：React + TypeScript\n- 后端：Fastify + TypeScript\n',
+      '/project/knowledge/stable/coding-standards.md': '## 安全规范\n- SQL 查询使用参数化\n- 用户输入必须校验\n',
+      '/project/knowledge/stable/design-system.md': '## 组件库\n- Ant Design 5.x\n## 色彩系统\n- Primary: #1677ff\n',
+      '/project/knowledge/dynamic/business-rules.md': '## 当前有效规则\n- 规则一\n- 规则二\n- 规则三\n',
+      '/project/knowledge/dynamic/decisions.md': '### 2026-01-01 第一个决策\n### 2026-02-01 第二个决策\n',
+    };
+    const result = sessionStart.collectKnowledge('/project', {
+      readFileSync: (fp, enc) => files[fp],
+      existsSync: (fp) => fp in files,
+    });
+    assert.ok(result.stable.architecture.includes('React + TypeScript'));
+    assert.ok(result.stable.codingStandards.includes('SQL 查询使用参数化'));
+    assert.ok(result.stable.designSystem.includes('#1677ff'));
+    assert.strictEqual(result.dynamic.businessRulesCount, 3);
+    assert.strictEqual(result.dynamic.decisionsCount, 2);
+  });
+
+  it('returns minimal info when knowledge files are missing', () => {
+    const result = sessionStart.collectKnowledge('/project', {
+      readFileSync: () => { throw Object.assign(new Error(), { code: 'ENOENT' }); },
+      existsSync: () => false,
+    });
+    assert.strictEqual(result.stable.architecture, null);
+    assert.strictEqual(result.stable.codingStandards, null);
+    assert.strictEqual(result.stable.designSystem, null);
+    assert.strictEqual(result.dynamic.businessRulesCount, null);
+    assert.strictEqual(result.dynamic.decisionsCount, null);
+  });
+});
+
 // Run tests if executed directly
 if (require.main === module) {
   require('node:test').run({ files: [__filename] });
