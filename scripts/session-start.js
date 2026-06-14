@@ -26,9 +26,41 @@ function getProjectRoot(env, defaultCwd) {
   return env.CLAUDE_PROJECT_DIR || env.CURSOR_PROJECT_DIR || defaultCwd;
 }
 
+/**
+ * Get current git user name.
+ * @param {function} exec - execSync-compatible function
+ * @returns {string}
+ */
+function collectGitUser(exec) {
+  try {
+    const user = exec('git config user.name').toString().trim();
+    return user || 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+/**
+ * Get recent git log entries.
+ * @param {function} exec - execSync-compatible function
+ * @param {number} count - number of entries
+ * @returns {string[]}
+ */
+function collectRecentGit(exec, count) {
+  try {
+    const output = exec(`git log --oneline -${count} --format="%h %ar %s"`).toString().trim();
+    if (!output) return [];
+    return output.split('\n');
+  } catch {
+    return [];
+  }
+}
+
 module.exports = {
   detectPlatform,
   getProjectRoot,
+  collectGitUser,
+  collectRecentGit,
 };
 
 // Standalone execution

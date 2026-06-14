@@ -38,6 +38,52 @@ describe('getProjectRoot', () => {
   });
 });
 
+describe('collectGitUser', () => {
+  it('returns trimmed git user name on success', () => {
+    const exec = (cmd) => {
+      assert.strictEqual(cmd, 'git config user.name');
+      return Buffer.from('zhangsan\n');
+    };
+    const result = sessionStart.collectGitUser(exec);
+    assert.strictEqual(result, 'zhangsan');
+  });
+
+  it('returns "unknown" when git command fails', () => {
+    const exec = (cmd) => {
+      throw new Error('Command failed');
+    };
+    const result = sessionStart.collectGitUser(exec);
+    assert.strictEqual(result, 'unknown');
+  });
+
+  it('returns "unknown" when output is empty', () => {
+    const exec = (cmd) => Buffer.from('  \n');
+    const result = sessionStart.collectGitUser(exec);
+    assert.strictEqual(result, 'unknown');
+  });
+});
+
+describe('collectRecentGit', () => {
+  it('returns array of commit lines on success', () => {
+    const exec = (cmd) => {
+      return Buffer.from('abc1234 2 hours ago feat: add feature\ndef5678 1 day ago fix: fix bug\n');
+    };
+    const result = sessionStart.collectRecentGit(exec, 3);
+    assert.deepStrictEqual(result, [
+      'abc1234 2 hours ago feat: add feature',
+      'def5678 1 day ago fix: fix bug',
+    ]);
+  });
+
+  it('returns empty array when git command fails', () => {
+    const exec = (cmd) => {
+      throw new Error('not a git repository');
+    };
+    const result = sessionStart.collectRecentGit(exec, 3);
+    assert.deepStrictEqual(result, []);
+  });
+});
+
 // Run tests if executed directly
 if (require.main === module) {
   require('node:test').run({ files: [__filename] });
