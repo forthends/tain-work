@@ -4,19 +4,15 @@
 
 ---
 
-## ⚠️ Session Start (MANDATORY — EVERY session, BEFORE any response)
+## Session Start
 
-You MUST execute this procedure at the start of EVERY session, before
-responding to the user's first message. This is enforced by CLAUDE.md.
+Project context (git user, role match, workspace state, memory, knowledge,
+recent commits) is auto-injected at session start via the `SessionStart` hook.
+See the `<system-reminder>` **Project Context Briefing** for current state.
 
-1. Run `git config user.name` to identify yourself
-2. Look up your git user in `members.json`:
-   - Found → read `agents/<default_role>/agent.md` + list skills from `agents/<default_role>/skills/`
-   - Not found → read `memory/index.json` for past sessions, or ask: "Which role are you acting as today? 产品经理/技术负责人/审查者/测试工程师/知识管理员"
-3. If workspace themes exist, read `workspace/<theme>/workflow-state.json` to learn current phase
-4. Human can override at any time: "切换到审查者角色"
-
-**If you responded without completing these steps, you violated the protocol. Go back and do it.**
+- Role matched → read `agents/<role>/agent.md` and announce role + skills
+- Role unmatched → ask user to select a role, then load the corresponding agent.md
+- Override at any time: "切换到审查者角色"
 
 ---
 
