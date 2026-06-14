@@ -1,6 +1,6 @@
-# Project Name — Agent Guide
+# tain-work — Agent Guide
 
-[一句话描述你的项目]
+AI-assisted software development agent governance framework — structured roles, skills, and workflows for multi-agent collaboration.
 
 ---
 
