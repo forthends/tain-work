@@ -218,6 +218,125 @@ function collectKnowledge(projectRoot, fs) {
   return result;
 }
 
+/**
+ * Assemble the five-section briefing text.
+ * @param {object} role
+ * @param {object} workspace
+ * @param {object|null} memory
+ * @param {object|null} knowledge
+ * @param {string[]|null} gitLog
+ * @returns {string}
+ */
+function formatOutput(role, workspace, memory, knowledge, gitLog) {
+  const lines = [];
+  const sep = '═'.repeat(46);
+
+  lines.push(sep);
+  lines.push('  Project Context Briefing');
+  lines.push(sep);
+  lines.push('');
+
+  // ROLE section
+  lines.push('👤 ROLE');
+  lines.push(`  git user:     ${role.gitUser}`);
+  if (role.matched) {
+    lines.push(`  role:         ${role.role} (${role.name})`);
+    lines.push(`  agent file:   ${role.agentFile}`);
+    lines.push(`  skills:       ${role.skills.join(', ') || '(none)'}`);
+  } else if (role.error) {
+    lines.push(`  role:         ${role.error}`);
+  } else {
+    lines.push('  role:         ❌ 未匹配（members.json 无此用户）');
+  }
+  lines.push('');
+
+  // WORKSPACE section
+  lines.push('📊 WORKSPACE');
+  if (workspace.themes.length === 0) {
+    lines.push('  No active workspace themes');
+  } else {
+    lines.push(`  themes:       ${workspace.themes.length} active`);
+    for (const theme of workspace.themes) {
+      lines.push(`  ${theme.name}:   ${theme.phase} — ${theme.status}`);
+    }
+  }
+  lines.push('');
+
+  // MEMORY section (optional)
+  if (memory) {
+    lines.push('🧠 MEMORY');
+    lines.push(`  total sessions:   ${memory.totalSessions}`);
+    lines.push(`  pending facts:    ${memory.pendingFacts}`);
+    lines.push(`  last sync:        ${memory.lastSync || 'never'}`);
+    lines.push('');
+  }
+
+  // KNOWLEDGE section (optional)
+  if (knowledge) {
+    const { stable, dynamic } = knowledge;
+    const hasStable = stable.architecture || stable.codingStandards || stable.designSystem;
+    const hasDynamic = dynamic.businessRulesCount !== null || dynamic.decisionsCount !== null;
+    if (hasStable || hasDynamic) {
+      lines.push('📚 KNOWLEDGE');
+      if (hasStable) {
+        lines.push('  stable:');
+        if (stable.architecture) lines.push(`    - architecture.md — ${stable.architecture}`);
+        if (stable.codingStandards) lines.push(`    - coding-standards.md — ${stable.codingStandards}`);
+        if (stable.designSystem) lines.push(`    - design-system.md — ${stable.designSystem}`);
+      }
+      if (hasDynamic) {
+        lines.push('  dynamic:');
+        if (dynamic.businessRulesCount !== null) lines.push(`    - business-rules.md — ${dynamic.businessRulesCount} rules`);
+        if (dynamic.decisionsCount !== null) lines.push(`    - decisions.md — ${dynamic.decisionsCount} decisions`);
+      }
+      lines.push('');
+    }
+  }
+
+  // RECENT GIT section
+  if (gitLog && gitLog.length > 0) {
+    lines.push('📝 RECENT GIT (last 3)');
+    for (const entry of gitLog) {
+      lines.push(`  ${entry}`);
+    }
+    lines.push('');
+  }
+
+  lines.push(sep);
+
+  return lines.join('\n');
+}
+
+/**
+ * Main entry point. Collects all context and outputs formatted briefing.
+ * @param {object} [deps] - dependency injection for testing
+ */
+async function main(deps) {
+  const env = deps?.env || process.env;
+  const cwd = deps?.cwd || process.cwd();
+  const fs_ = deps?.fs || fs;
+  const exec = deps?.execSync || execSync;
+  const console_ = deps?.console || console;
+
+  const platform = detectPlatform(env);
+  const projectRoot = getProjectRoot(env, cwd);
+
+  const gitUser = collectGitUser(exec);
+  const role = collectRole(gitUser, projectRoot, fs_);
+  const workspace = collectWorkspace(projectRoot, fs_);
+  const memory = collectMemory(projectRoot, fs_);
+  const knowledge = collectKnowledge(projectRoot, fs_);
+  const gitLog = collectRecentGit(exec, 3);
+
+  const text = formatOutput(role, workspace, memory, knowledge, gitLog);
+
+  if (platform === 'cursor') {
+    console_.log(JSON.stringify({ additional_context: text }));
+  } else {
+    console_.log(text);
+  }
+}
+
 module.exports = {
   detectPlatform,
   getProjectRoot,
@@ -227,11 +346,13 @@ module.exports = {
   collectMemory,
   collectWorkspace,
   collectKnowledge,
+  formatOutput,
+  main,
 };
 
 // Standalone execution
 if (require.main === module) {
-  main(process.env, process.cwd()).catch((err) => {
+  main().catch((err) => {
     console.error(err.message);
     process.exit(1);
   });

@@ -304,6 +304,116 @@ describe('collectKnowledge', () => {
   });
 });
 
+describe('formatOutput', () => {
+  const roleData = {
+    matched: true,
+    role: 'tech-lead',
+    name: '李四',
+    agentFile: 'agents/tech-lead/agent.md',
+    skills: ['write-code', 'write-plan', 'write-spec'],
+    gitUser: 'lisi',
+  };
+
+  const workspaceData = {
+    themes: [
+      { name: 'feature-a', phase: 'design', status: 'in_progress', artifacts: { 'PRD.md': 'approved' } },
+    ],
+  };
+
+  const memoryData = { totalSessions: 5, pendingFacts: 3, lastSync: '2026-06-13T18:00:00Z' };
+
+  const knowledgeData = {
+    stable: { architecture: 'React, Fastify', codingStandards: 'SQL参数化; 输入校验', designSystem: 'Ant Design, #1677ff' },
+    dynamic: { businessRulesCount: 3, decisionsCount: 2 },
+  };
+
+  const gitLog = ['abc1234 2 hours ago feat: add feature'];
+
+  it('renders all five sections when all data is available', () => {
+    const output = sessionStart.formatOutput(roleData, workspaceData, memoryData, knowledgeData, gitLog);
+    assert.match(output, /👤 ROLE/);
+    assert.match(output, /git user:\s+lisi/);
+    assert.match(output, /role:\s+tech-lead/);
+    assert.match(output, /skills:\s+write-code, write-plan, write-spec/);
+    assert.match(output, /📊 WORKSPACE/);
+    assert.match(output, /feature-a:\s+design/);
+    assert.match(output, /🧠 MEMORY/);
+    assert.match(output, /total sessions:\s+5/);
+    assert.match(output, /📚 KNOWLEDGE/);
+    assert.match(output, /React/);
+    assert.match(output, /📝 RECENT GIT/);
+    assert.match(output, /abc1234/);
+  });
+
+  it('shows unmatched role gracefully', () => {
+    const unmatched = { matched: false, role: null, name: null, agentFile: null, skills: [], gitUser: 'unknown' };
+    const output = sessionStart.formatOutput(unmatched, { themes: [] }, null, null, []);
+    assert.match(output, /role:\s+❌ 未匹配/);
+  });
+
+  it('shows "No active workspace themes" when empty', () => {
+    const output = sessionStart.formatOutput(roleData, { themes: [] }, null, null, []);
+    assert.match(output, /No active workspace themes/);
+  });
+
+  it('omits MEMORY section when memory data is null', () => {
+    const output = sessionStart.formatOutput(roleData, workspaceData, null, null, []);
+    assert.doesNotMatch(output, /🧠 MEMORY/);
+  });
+
+  it('omits RECENT GIT section when gitLog is empty', () => {
+    const output = sessionStart.formatOutput(roleData, workspaceData, memoryData, null, []);
+    assert.doesNotMatch(output, /📝 RECENT GIT/);
+  });
+
+  it('shows sections header and footer', () => {
+    const output = sessionStart.formatOutput(roleData, { themes: [] }, null, null, []);
+    assert.match(output, /Project Context Briefing/);
+    assert.match(output, /═/);
+  });
+});
+
+describe('main', () => {
+  it('outputs plain text when platform is claude', async () => {
+    const lines = [];
+    const deps = {
+      env: { CLAUDE_PROJECT_DIR: '/test-project' },
+      cwd: '/test-project',
+      fs: {
+        readFileSync: () => '{}',
+        existsSync: () => false,
+        readdirSync: () => [],
+      },
+      execSync: () => Buffer.from('zhangsan'),
+      console: { log: (s) => lines.push(s) },
+    };
+    await sessionStart.main(deps);
+    const output = lines.join('\n');
+    assert.match(output, /👤 ROLE/);
+    assert.doesNotMatch(output, /^\{"additional_context"/);
+  });
+
+  it('outputs JSON when platform is cursor', async () => {
+    const lines = [];
+    const deps = {
+      env: { CURSOR_PROJECT_DIR: '/test-project' },
+      cwd: '/test-project',
+      fs: {
+        readFileSync: () => '{}',
+        existsSync: () => false,
+        readdirSync: () => [],
+      },
+      execSync: () => Buffer.from('zhangsan'),
+      console: { log: (s) => lines.push(s) },
+    };
+    await sessionStart.main(deps);
+    const output = lines.join('\n');
+    const parsed = JSON.parse(output);
+    assert.ok(typeof parsed.additional_context === 'string');
+    assert.match(parsed.additional_context, /👤 ROLE/);
+  });
+});
+
 // Run tests if executed directly
 if (require.main === module) {
   require('node:test').run({ files: [__filename] });
