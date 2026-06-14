@@ -1,0 +1,10 @@
+{
+  "members": [
+    {
+      "name": "成员姓名",
+      "git_user": "git config user.name 的值",
+      "default_role": "product-manager",
+      "roles": ["product-manager"]
+    }
+  ]
+}
