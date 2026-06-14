@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "command": "node scripts/session-start.js"
+      }
+    ]
+  }
+}
