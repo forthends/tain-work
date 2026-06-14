@@ -11,31 +11,31 @@ description: >
 
 ## Workflow
 
-### Phase 1: Clarify
-1. Read `workspace/<theme>/design/PRD.md`
-2. Identify key user flows that need visualization
-3. Confirm scope with human: "I plan to prototype these 3 flows: [list]. Any others?"
-4. WAIT for confirmation before creating
+### 阶段一：澄清（Clarify）
+1. 阅读 `workspace/<theme>/design/PRD.md`
+2. 识别需要可视化的关键用户流程
+3. 与人类确认范围："我计划为以下 3 个流程制作原型：[列表]。还有其他需要吗？"
+4. 等待人类确认后再开始制作
 
-### Phase 2: Incremental Output
-1. Output flow 1 → wait for feedback
-2. Output flow 2 → wait for feedback
-3. Output final composite → request overall approval
+### 阶段二：增量输出（Incremental Output）
+1. 输出流程 1 → 等待反馈
+2. 输出流程 2 → 等待反馈
+3. 输出最终汇总 → 请求整体批准
 
 ## Input
 - `workspace/<theme>/design/PRD.md`
-- `knowledge/stable/design-system.md` (if exists)
+- `knowledge/stable/design-system.md`（如存在）
 
 ## Output
-- `workspace/<theme>/design/prototype.png` or `.html`
+- `workspace/<theme>/design/prototype.png` 或 `.html`
 
 ## Quality Checklist
-- [ ] All key user flows from PRD are covered
-- [ ] Navigation paths are clearly indicated
-- [ ] Edge states (empty, error, loading) are shown
-- [ ] Human has reviewed each flow
+- [ ] PRD 中所有关键用户流程已覆盖
+- [ ] 导航路径已清晰标示
+- [ ] 边界状态（空、错误、加载中）已展示
+- [ ] 人类已审查每个流程
 
 ## Gotchas
-- This is an OPTIONAL artifact — confirm with human whether it's needed before starting
-- Focus on interaction flows, not pixel-perfect visuals
-- Use wireframe-level fidelity unless asked otherwise
+- 这是可选 artifact——开始前与人类确认是否需要
+- 专注于交互流程，而非像素级视觉效果
+- 除非另有要求，使用线框图级别的保真度

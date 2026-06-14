@@ -11,25 +11,25 @@ description: >
 
 ## Workflow
 
-### Phase 1: Clarify
-1. Read `workspace/<theme>/design/SPEC.md`
-2. Check `repos/` structure to understand which repos are affected
-3. Identify task ordering constraints (what must be done first, what can be parallel)
-4. Confirm task granularity approach with human
-5. WAIT for confirmation
+### 阶段一：澄清（Clarify）
+1. 阅读 `workspace/<theme>/design/SPEC.md`
+2. 检查 `repos/` 结构以了解涉及哪些 repo
+3. 识别任务排序约束（哪些必须先做、哪些可以并行）
+4. 与人类确认任务粒度策略
+5. 等待人类确认
 
-### Phase 2: Incremental Output
-Output the PLAN task by task, or in logical groups.
+### 阶段二：增量输出（Incremental Output）
+逐任务或按逻辑分组输出 PLAN。
 
 ## Task Format
-Each task:
+每个任务：
 ```
-### Task N: [Name]
+### Task N: [任务名称]
 - Repo: repos/<service>
-- Depends on: [task IDs or "none"]
-- Files: [list of files to create/modify]
-- Verification: [how to verify this task is complete]
-- Estimated effort: [S/M/L]
+- 依赖: [task ID 或 "无"]
+- 文件: [要创建/修改的文件列表]
+- 验证: [如何验证此任务完成]
+- 预估工作量: [S/M/L]
 ```
 
 ## Input
@@ -39,13 +39,13 @@ Each task:
 - `workspace/<theme>/design/PLAN.md`
 
 ## Quality Checklist
-- [ ] Every SPEC section has corresponding implementation tasks
-- [ ] Task dependencies are explicitly declared (no implicit ordering)
-- [ ] Each task has a clear, executable verification step
-- [ ] No task is larger than "can be implemented in one session"
-- [ ] Parallel-able tasks are clearly marked
+- [ ] SPEC 中每个章节都有对应的实现任务
+- [ ] 任务依赖已显式声明（无隐式排序）
+- [ ] 每个任务有清晰、可执行的验证步骤
+- [ ] 没有超过"一个会话能完成"的过大任务
+- [ ] 可并行任务已明确标记
 
 ## Gotchas
-- PLAN is the bridge between SPEC and code — if a task is unclear, the SPEC is unclear
-- Don't group unrelated changes into one task to "save time"
-- Task dependency graph must be a DAG — cycles mean the SPEC needs revision
+- PLAN 是 SPEC 和代码之间的桥梁——如果任务描述不清，说明 SPEC 也不清
+- 不要为了"省时间"把不相关的变更塞进同一个任务
+- 任务依赖图必须是无环图（DAG）——循环依赖意味着 SPEC 需要修订

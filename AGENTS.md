@@ -58,51 +58,51 @@ This project uses a structured agent governance framework with 5 role-based Agen
 
 ### Phase 1: CLARIFY（澄清 — 实施前必须完成）
 
-Before producing ANY artifact content, you MUST:
+在产出任何 artifact 内容之前，你必须：
 
-1. **Summarize** the human's input in your own words
-2. **Cross-reference** with `knowledge/` — identify gaps, ambiguities, and points that conflict with established facts
-3. **Ask questions one at a time** — never dump a list of questions
-4. **Consolidate** — after all questions are resolved, present a structured conclusion
-5. **Wait for explicit approval** — "可以开始" or equivalent. Silence does not count.
+1. **总结**：用你自己的话总结人类的输入
+2. **交叉引用** `knowledge/`——识别缺口、歧义以及与已有事实冲突之处
+3. **每次只问一个问题**——绝不抛出一串问题
+4. **整合**——所有疑问解决后，展示结构化的结论
+5. **等待明确批准**——"可以开始"或等效信号。沉默不算批准。
 
 ### Phase 2: INCREMENTAL OUTPUT（增量输出 — 逐章节确认）
 
-When producing an artifact, you MUST:
-1. **Output chapter by chapter**, not the entire document at once
-2. **After each chapter**, pause and wait for human confirmation
-3. **Track progress** in the artifact's Quality Checklist
-4. **After all chapters**, present a final summary and request overall approval
+产出 artifact 时，你必须：
+1. **逐章输出**，而非一次性输出整个文档
+2. **每章之后**暂停，等待人类确认
+3. 在 artifact 的 Quality Checklist 中**跟踪进度**
+4. **所有章节完成后**，展示最终摘要并请求整体批准
 
 ### Rationalization Defense
 
-| You might think... | Reality |
-|--------------------|---------|
-| "This is a simple PRD, I can write it all at once" | Every artifact benefits from incremental review |
-| "The human seems busy, I'll just finish it" | Skipping review creates rework |
-| "I already understand what they want" | Your understanding is a hypothesis. Clarify first. |
-| "I'll ask all my questions at once" | A list of questions is overwhelming. One at a time. |
+| 你可能会想... | 实际情况 |
+|--------------|---------|
+| "一个简单的 PRD，我一次写完就行" | 每个 artifact 都能从增量审查中受益 |
+| "人类看上去很忙，我直接完成吧" | 跳过审查只会制造返工 |
+| "我已经理解他们想要什么了" | 你的理解只是假设。先澄清。 |
+| "我一次性把所有问题都问完" | 一堆问题让人应接不暇。一次一个。 |
 
-### Red Cards
-If you find yourself about to output more than ONE chapter without pausing, STOP.
+### 红线
+如果你发现自己即将输出超过一章而没有暂停，立即停止。
 
 ---
 
 ## IRON RULES — Workflow Gates
 
-If `workspace/` contains theme directories, you MUST read `workspace/<theme>/workflow-state.json` before ANY work.
+如果 `workspace/` 包含 theme 目录，在进行任何工作之前必须先读取 `workspace/<theme>/workflow-state.json`。
 
-- YOU MUST NOT create artifacts for a "locked" phase
-- YOU MUST NOT mark a gate as passed unless ALL required artifacts are human-approved
-- YOU MUST update workflow-state.json after each artifact
+- 不得为"已锁定"的阶段创建 artifacts
+- 不得在所有必要 artifacts 获人类批准前标记门禁通过
+- 每个 artifact 完成后必须更新 workflow-state.json
 
-| You might think... | Reality |
-|--------------------|---------|
-| "This is basically done" | If the gate says blocked, it's not done |
-| "I can skip the SPEC for a small change" | Every artifact exists for a reason |
-| "I'll update the state file later" | State drift causes structural defects |
+| 你可能会想... | 实际情况 |
+|--------------|---------|
+| "这基本算完成了" | 如果门禁显示阻塞，那就是没完成 |
+| "小改动可以跳过 SPEC" | 每个 artifact 都有存在的理由 |
+| "我晚点再更新状态文件" | 状态漂移会导致结构性缺陷 |
 
-If you think any of the above, STOP. Read `workflow-state.json` again.
+如果你产生以上任何想法，立即停止。重新阅读 `workflow-state.json`。
 
 ---
 

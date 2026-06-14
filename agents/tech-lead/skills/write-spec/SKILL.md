@@ -10,23 +10,23 @@ description: >
 
 ## Workflow
 
-### Phase 1: Clarify
-1. Read `workspace/<theme>/design/PRD.md`
-2. Cross-reference with `knowledge/stable/architecture.md` and `knowledge/dynamic/decisions.md`
-3. Identify technical unknowns and ask ONE question at a time
-4. Consolidate technical approach and present summary
-5. WAIT for human approval
+### 阶段一：澄清（Clarify）
+1. 阅读 `workspace/<theme>/design/PRD.md`
+2. 交叉引用 `knowledge/stable/architecture.md` 和 `knowledge/dynamic/decisions.md`
+3. 识别技术未知项，每次只问一个问题
+4. 整合技术方案并展示摘要
+5. 等待人类批准
 
-### Phase 2: Incremental Output
-Output the SPEC chapter by chapter.
+### 阶段二：增量输出（Incremental Output）
+逐章输出 SPEC。
 
 ## Chapters
-- Chapter 1: 技术背景与约束 — Existing systems, constraints, assumptions
-- Chapter 2: API 设计 — Endpoints, request/response schemas, error codes
-- Chapter 3: 数据模型 — Tables, relationships, migrations (for DB changes)
-- Chapter 4: 架构决策 — Key technical decisions with rationale (ADR format)
-- Chapter 5: 集成点 — External services, internal service dependencies
-- Chapter 6: 非功能设计 — Performance targets, security considerations, monitoring
+- 第一章：技术背景与约束 — 现有系统、约束条件、假设
+- 第二章：API 设计 — 端点、请求/响应 schema、错误码
+- 第三章：数据模型 — 表结构、关系、迁移方案（涉及数据库变更时）
+- 第四章：架构决策 — 关键技术决策及理由（ADR 格式）
+- 第五章：集成点 — 外部服务、内部服务依赖
+- 第六章：非功能设计 — 性能目标、安全考量、监控方案
 
 ## Input
 - `workspace/<theme>/design/PRD.md`
@@ -37,13 +37,13 @@ Output the SPEC chapter by chapter.
 - `workspace/<theme>/design/SPEC.md`
 
 ## Quality Checklist
-- [ ] Every API endpoint has request/response schema
-- [ ] Data model changes include migration plan
-- [ ] Architecture decisions follow ADR format (context, decision, consequences)
-- [ ] Integration points list all external dependencies
-- [ ] Non-functional requirements have measurable targets
+- [ ] 每个 API 端点都有请求/响应 schema
+- [ ] 数据模型变更包含迁移方案
+- [ ] 架构决策遵循 ADR 格式（背景、决策、后果）
+- [ ] 集成点列出了所有外部依赖
+- [ ] 非功能需求有可量化的目标
 
 ## Gotchas
-- SPEC describes WHAT and WHY, not HOW — implementation details go in PLAN
-- Don't repeat the PRD — reference it, don't rewrite it
-- Cross-service SPECs go in `workspace/<theme>/SPEC.md` (main) and `specs/<repo>.md` (sub)
+- SPEC 描述 WHAT 和 WHY，不是 HOW——实现细节放在 PLAN 中
+- 不要重复 PRD——引用它，而非重写它
+- 跨服务 SPEC 放在 `workspace/<theme>/SPEC.md`（主）和 `specs/<repo>.md`（子）
