@@ -98,12 +98,34 @@ function collectRole(gitUser, projectRoot, deps) {
   return result;
 }
 
+/**
+ * Read memory/index.json and extract high-level stats.
+ * @param {string} projectRoot
+ * @param {object} fs
+ * @returns {{totalSessions: number, pendingFacts: number, lastSync: string|null}|null}
+ */
+function collectMemory(projectRoot, fs) {
+  try {
+    if (!fs.existsSync(path.join(projectRoot, 'memory', 'index.json'))) return null;
+    const raw = fs.readFileSync(path.join(projectRoot, 'memory', 'index.json'), 'utf-8');
+    const data = JSON.parse(raw);
+    return {
+      totalSessions: data.total_sessions ?? 0,
+      pendingFacts: data.pending_facts ?? 0,
+      lastSync: data.last_knowledge_sync ?? null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 module.exports = {
   detectPlatform,
   getProjectRoot,
   collectGitUser,
   collectRecentGit,
   collectRole,
+  collectMemory,
 };
 
 // Standalone execution

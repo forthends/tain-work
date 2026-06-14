@@ -156,6 +156,53 @@ describe('collectRole', () => {
   });
 });
 
+describe('collectMemory', () => {
+  it('parses memory/index.json and returns stats', () => {
+    const files = {
+      '/project/memory/index.json': JSON.stringify({
+        themes: ['feature-a'],
+        last_session: '2026-06-14T10:00:00Z',
+        total_sessions: 5,
+        pending_facts: 3,
+        last_knowledge_sync: '2026-06-13T18:00:00Z',
+      }),
+    };
+    const result = sessionStart.collectMemory('/project', {
+      readFileSync: (fp, enc) => files[fp],
+      existsSync: (fp) => fp in files,
+    });
+    assert.strictEqual(result.totalSessions, 5);
+    assert.strictEqual(result.pendingFacts, 3);
+    assert.strictEqual(result.lastSync, '2026-06-13T18:00:00Z');
+  });
+
+  it('returns null when memory/index.json does not exist', () => {
+    const result = sessionStart.collectMemory('/project', {
+      readFileSync: () => { throw Object.assign(new Error(), { code: 'ENOENT' }); },
+      existsSync: () => false,
+    });
+    assert.strictEqual(result, null);
+  });
+
+  it('returns null when memory/index.json is invalid JSON', () => {
+    const result = sessionStart.collectMemory('/project', {
+      readFileSync: () => 'bad json',
+      existsSync: () => true,
+    });
+    assert.strictEqual(result, null);
+  });
+
+  it('handles missing fields gracefully', () => {
+    const result = sessionStart.collectMemory('/project', {
+      readFileSync: () => '{}',
+      existsSync: () => true,
+    });
+    assert.strictEqual(result.totalSessions, 0);
+    assert.strictEqual(result.pendingFacts, 0);
+    assert.strictEqual(result.lastSync, null);
+  });
+});
+
 // Run tests if executed directly
 if (require.main === module) {
   require('node:test').run({ files: [__filename] });
